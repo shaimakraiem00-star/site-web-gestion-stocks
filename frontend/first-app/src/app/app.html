@@ -1,0 +1,14 @@
+<h1>Liste des livres</h1>
+<p>Nombre de livres : {{ nombreLivres }}</p>
+
+<ul *ngIf="books.length > 0">
+  <li *ngFor="let book of books">
+    {{ book.title }} - {{ book.author }}
+  </li>
+</ul>
+
+<div *ngIf="books.length === 0 && !loading">
+  Aucun livre trouvé
+</div>
+
+<router-outlet></router-outlet>
