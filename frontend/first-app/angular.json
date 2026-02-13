@@ -40,7 +40,8 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "buildTarget": "first-app:build:development"
+            "buildTarget": "first-app:build:development",
+            "proxyConfig": "proxy.conf.json"
           },
           "configurations": {
             "production": {

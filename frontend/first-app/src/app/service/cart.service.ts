@@ -1,55 +1,61 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal, computed } from '@angular/core';
+import { Product } from './product.service';
 
 export interface CartItem {
-  productId: number;
-  title: string;
+  product: Product;
   quantity: number;
-  supplierId?: number;
 }
 
-@Injectable({ providedIn: 'root' })
+@Injectable({
+  providedIn: 'root'
+})
 export class CartService {
-  private storageKey = 'cart_items';
-  private items: CartItem[] = [];
 
-  constructor() {
-    this.load();
+  private cartItems = signal<CartItem[]>(this.loadCart());
+
+  cartCount = computed(() => this.cartItems().reduce((acc, item) => acc + item.quantity, 0));
+
+  cartTotal = computed(() => this.cartItems());
+
+  constructor() { }
+
+  private loadCart(): CartItem[] {
+    const saved = localStorage.getItem('cart');
+    return saved ? JSON.parse(saved) : [];
   }
 
-  private load(): void {
-    const raw = localStorage.getItem(this.storageKey);
-    this.items = raw ? JSON.parse(raw) : [];
+  private saveCart(items: CartItem[]) {
+    localStorage.setItem('cart', JSON.stringify(items));
+    this.cartItems.set(items);
   }
 
-  private save(): void {
-    localStorage.setItem(this.storageKey, JSON.stringify(this.items));
-  }
+  addItem(product: Product, quantity: number) {
+    const currentItems = this.cartItems();
+    const existingItem = currentItems.find(item => item.product.id === product.id);
 
-  getItems(): CartItem[] {
-    return this.items;
-  }
-
-  addItem(item: CartItem): void {
-    const existing = this.items.find(i => i.productId === item.productId);
-    if (existing) {
-      existing.quantity += item.quantity;
+    if (existingItem) {
+      existingItem.quantity += quantity;
+      // Create new array reference to trigger signal update
+      this.saveCart([...currentItems]);
     } else {
-      this.items.push(item);
+      this.saveCart([...currentItems, { product, quantity }]);
     }
-    this.save();
   }
 
-  removeItem(productId: number): void {
-    this.items = this.items.filter(i => i.productId !== productId);
-    this.save();
+  removeItem(productId: number) {
+    const filtered = this.cartItems().filter(item => item.product.id !== productId);
+    this.saveCart(filtered);
   }
 
-  clear(): void {
-    this.items = [];
-    this.save();
+  clear() {
+    this.saveCart([]);
   }
 
-  getTotalCount(): number {
-    return this.items.reduce((sum, i) => sum + i.quantity, 0);
+  getItems() {
+    return this.cartItems;
+  }
+
+  getCount() {
+    return this.cartCount();
   }
 }

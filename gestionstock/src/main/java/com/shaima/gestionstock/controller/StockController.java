@@ -11,7 +11,7 @@ import java.time.Instant;
 
 @RestController
 @RequestMapping("/api/stock")
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = "http://localhost:8080")
 public class StockController {
 
     private final ProductRepository productRepo;
